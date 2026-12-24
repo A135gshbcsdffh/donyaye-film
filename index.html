@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دنیای فیلم | DONYAYE FILM</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#101010;
+color:white;
+font-family:Tahoma,Arial,sans-serif;
+}
+header{
+background:#080808;
+padding:22px 15px;
+border-bottom:2px solid #c9a449;
+text-align:center;
+}
+.logo{
+color:#e5bd59;
+font-size:27px;
+font-weight:bold;
+}
+header p{color:#aaa;font-size:12px}
+nav{
+display:flex;
+justify-content:center;
+gap:22px;
+padding:16px 5px;
+background:#191919;
+}
+nav a{color:#e6c46b;text-decoration:none}
+.hero{
+padding:45px 20px;
+text-align:center;
+background:linear-gradient(135deg,#252016,#080808);
+}
+.hero h1{color:#e8c66d}
+.hero p{color:#bbb;line-height:2}
+.search{
+width:90%;
+max-width:500px;
+padding:14px;
+border:1px solid #b99847;
+border-radius:9px;
+background:#202020;
+color:white;
+margin:15px auto;
+display:block;
+}
+h2{
+color:#e6c46b;
+padding:12px;
+border-right:4px solid #d5ad4e;
+margin:25px 12px;
+}
+.movies{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:14px;
+padding:12px;
+}
+.movie{
+background:#1c1c1c;
+border:1px solid #393127;
+border-radius:12px;
+overflow:hidden;
+text-align:center;
+padding-bottom:15px;
+}
+.poster{
+height:145px;
+background:linear-gradient(145deg,#493a20,#171717);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+}
+.movie h3{font-size:15px;color:#edcc79}
+.movie p{font-size:11px;color:#aaa}
+.movie a{
+display:inline-block;
+background:#c9a449;
+color:#111;
+padding:9px 13px;
+border-radius:6px;
+text-decoration:none;
+font-size:12px;
+}
+footer{
+text-align:center;
+padding:25px;
+margin-top:30px;
+background:#080808;
+color:#aaa;
+font-size:12px;
+}
+@media(min-width:650px){
+.movies{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎬 DONYAYE FILM</div>
+<p>دنیای فیلم و سریال</p>
+</header>
+
+<nav>
+<a href="#">خانه</a>
+<a href="#movies">فیلم‌ها</a>
+<a href="#about">درباره ما</a>
+</nav>
+
+<section class="hero">
+<h1>به دنیای فیلم خوش آمدید</h1>
+<p>دنیایی از سینما، ماجراجویی و سرگرمی</p>
+</section>
+
+<input class="search" id="search"
+placeholder="نام فیلم را جستجو کنید..."
+oninput="searchMovies()">
+
+<h2 id="movies">🎥 فیلم‌های منتخب</h2>
+
+<section class="movies" id="movieList">
+
+<div class="movie">
+<div class="poster">🎬</div>
+<h3>فیلم شماره یک</h3>
+<p>اکشن | ماجراجویی</p>
+<a href="#about">اطلاعات بیشتر</a>
+</div>
+
+<div class="movie">
+<div class="poster">🏝️</div>
+<h3>فیلم شماره دو</h3>
+<p>ماجراجویی | رازآلود</p>
+<a href="#about">اطلاعات بیشتر</a>
+</div>
+
+<div class="movie">
+<div class="poster">🚀</div>
+<h3>فیلم شماره سه</h3>
+<p>علمی تخیلی</p>
+<a href="#about">اطلاعات بیشتر</a>
+</div>
+
+<div class="movie">
+<div class="poster">⚔️</div>
+<h3>فیلم شماره چهار</h3>
+<p>جنگی | تاریخی</p>
+<a href="#about">اطلاعات بیشتر</a>
+</div>
+
+</section>
+
+<section id="about">
+<h2>درباره دنیای فیلم</h2>
+<p style="padding:15px;line-height:2;color:#bbb">
+به سایت دنیای فیلم خوش آمدید.
+هدف ما معرفی فیلم‌ها و سریال‌های جذاب
+و ارائه اطلاعات سینمایی است.
+</p>
+</section>
+
+<footer>
+DONYA YE FILM © 2026
+<br><br>
+تمام حقوق محفوظ است.
+</footer>
+
+<script>
+function searchMovies(){
+let value=document.getElementById("search").value;
+let cards=document.querySelectorAll(".movie");
+cards.forEach(card=>{
+card.style.display=
+card.innerText.includes(value)?"":"none";
+});
+}
+</script>
+
+</body>
+</html>
