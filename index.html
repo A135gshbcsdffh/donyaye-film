@@ -3,24 +3,24 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سریال‌های ترکی | دنیای فیلم</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Tahoma}
 header{text-align:center;background:#191919;padding:22px;border-bottom:2px solid #d5aa45}
 header h1{color:#e9bd50;margin:0}
-main{max-width:750px;margin:auto;padding:15px}
+header p{color:#ccc}
+main{max-width:750px;margin:auto;padding:14px}
 h2{color:#e9bd50}
-input{width:100%;padding:15px;background:#222;color:white;border:1px solid #b68b30;border-radius:10px;font-size:16px;margin:10px 0 20px}
-.item{display:flex;gap:12px;padding:12px;margin-bottom:12px;background:#202020;border:1px solid #493b20;border-radius:12px;cursor:pointer}
-.item img{width:100px;height:140px;object-fit:cover;border-radius:8px;background:#333}
+.item{display:flex;gap:12px;padding:12px;margin:12px 0;background:#202020;border:1px solid #514020;border-radius:12px;cursor:pointer}
+.item img{width:105px;height:145px;object-fit:cover;border-radius:8px}
 .info{flex:1}
-.info h3{color:#edc65e;margin:8px 0}
+.info h3{color:#edc65e;margin:7px 0}
 .info p{font-size:12px;color:#ddd;line-height:1.9;margin:3px 0}
-#detail{display:none;background:#242424;padding:15px;margin-bottom:18px;border:1px solid #d0a43c;border-radius:10px}
-#detail img{width:130px;height:180px;object-fit:cover}
-button{background:#d4a638;padding:9px 16px;border:0;border-radius:7px}
+#detail{display:none;background:#242424;padding:15px;margin:15px 0;border:1px solid #d0a43c;border-radius:10px}
+#detail img{width:145px;height:200px;object-fit:cover}
+button{background:#d4a638;padding:10px 18px;border:0;border-radius:7px}
 </style>
 </head>
 <body>
@@ -30,12 +30,11 @@ button{background:#d4a638;padding:9px 16px;border:0;border-radius:7px}
 </header>
 <main>
 <h2>سریال‌های ترکی</h2>
-<input id="search" placeholder="جستجوی نام سریال..." oninput="render()">
 <div id="detail"></div>
 <div id="list"></div>
 </main>
 <script>
-const data=[
+const shows=[
 ["قیام عثمان","Kuruluş Osman",2019,"تاریخی، اکشن"],
 ["حریم سلطان","Muhteşem Yüzyıl",2011,"تاریخی، درام"],
 ["عشق ممنوع","Aşk-ı Memnu",2008,"عاشقانه، درام"],
@@ -56,7 +55,6 @@ const data=[
 ["بهار","Bahar",2024,"درام"],
 ["وحشی","Yabani",2023,"درام"],
 ["خانواده","Aile",2023,"جنایی، درام"],
-["گودال","Çukur",2017,"اکشن"],
 ["فاطماگل","Fatmagül'ün Suçu Ne?",2010,"درام"],
 ["کارادایی","Karadayı",2012,"جنایی"],
 ["کوزی گونی","Kuzey Güney",2011,"درام"],
@@ -81,89 +79,53 @@ const data=[
 ["بی گناه","Masum",2017,"جنایی"],
 ["شخصیت","Şahsiyet",2018,"جنایی"],
 ["گرگ","Börü",2018,"اکشن"],
-["فاتح","Fatih",2013,"تاریخی"],
 ["عمر","Ömer",2023,"درام"],
 ["شهر دور","Uzak Şehir",2024,"درام"],
-["خانواده بزرگ","Geniş Aile",2009,"کمدی"],
 ["عشق تجملاتی","Afili Aşk",2019,"کمدی"],
 ["پسرم","Oğlum",2022,"درام"],
-["دروغگو","Yalancı",2021,"هیجانی"],
 ["گلپری","Gülperi",2018,"درام"],
 ["روزی روزگاری","Öyle Bir Geçer Zaman Ki",2010,"درام"],
 ["ماه پیکر","Kösem",2015,"تاریخی"],
-["عشق و غرور","Aşk ve Gurur",2017,"درام"],
-["زندگی زیباست","Hayat Güzeldir",2016,"درام"],
-["قلب شکسته","Kırgın Çiçekler",2015,"درام"],
-["عشق سیاه و سفید","Siyah Beyaz Aşk",2017,"عاشقانه"],
-["آقای اشتباه","Bay Yanlış",2020,"کمدی"],
-["دروغ کوچک بزرگ","Ufak Tefek Cinayetler",2017,"معمایی"],
-["دختران آفتاب","Güneşin Kızları",2015,"درام"],
-["پرنده خوش اقبال","Kuş Uçuşu",2022,"درام"],
-["سایه","Gölge",2019,"هیجانی"],
-["رازهای خانوادگی","Aile Sırları",2020,"درام"],
-["بی رحم","Gaddar",2024,"اکشن"],
-["گناهکار","Günahkar",2014,"درام"],
-["پسران","Delikanlı",2016,"درام"],
-["زندگی گمشده","Kayıp",2013,"درام"],
-["دخترک کوچک","Küçük Gelin",2013,"درام"],
-["شمال جنوب","Kuzey Güney",2011,"درام"],
-["عشق بی پایان","Bitmeyen Şarkı",2010,"عاشقانه"],
-["زندگی نو","Yeni Hayat",2020,"درام"],
-["عشق و جزا","Aşk ve Ceza",2010,"عاشقانه"],
-["عمر گل لاله","Lale Devri",2010,"درام"],
-["راه عشق","Aşk Yolu",2015,"عاشقانه"],
-["قلبم را بگیر","Kalbimi Al",2018,"عاشقانه"],
-["دروغ بزرگ","Büyük Yalan",2004,"درام"],
-["پدر","Baba",2022,"درام"],
-["خانواده من","Bizim Aile",2018,"درام"],
-["عشق و امید","Aşk ve Umut",2022,"عاشقانه"],
-["راز","Sır",2020,"معمایی"],
-["آرزو","Dilek",2019,"درام"],
-["سرنوشت","Kader",2017,"درام"],
-["زندانی عشق","Esaret",2022,"درام"],
-["روزگار تلخ","Acı Hayat",2005,"درام"],
-["قصه یک عشق","Bir Aşk Hikayesi",2013,"عاشقانه"],
-["زندگی","Hayat",2014,"درام"],
-["دوستان","Arkadaşlar",2019,"کمدی"],
-["آخرین ایستگاه","Son Durak",2020,"درام"],
-["عشق پنهان","Gizli Aşk",2018,"عاشقانه"],
-["مسیر زندگی","Hayat Yolu",2016,"درام"],
-["شکارچی","Avcı",2022,"اکشن"],
-["آتش","Ateş",2019,"درام"],
-["فراموش شده","Unutulmuş",2018,"درام"],
-["قلب من","Kalbim",2017,"عاشقانه"],
-["یک عشق هزار و یک شب","Binbir Gece",2006,"درام"],
-["حکایت ما","Bizim Hikaye",2017,"درام"],
-["دختر استانبول","İstanbullu Kız",2020,"درام"],
-["پسر خوب","İyi Oğlan",2021,"درام"],
-["عشق و انتقام","Aşk ve İntikam",2019,"عاشقانه"]
+["قلب شکسته","Kırgın Çiçekler",2015,"درام"]
 ];
 
-function poster(x){
-return "https://placehold.co/300x420/202020/D8B24A?text="+encodeURIComponent(x[0]);
+function poster(name){
+return "https://placehold.co/300x420/202020/D8B24A?text="+encodeURIComponent(name);
 }
-function render(){
-let q=document.getElementById("search").value.trim().toLowerCase();
-let found=data.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q));
-document.getElementById("list").innerHTML=found.map(x=>`
-<div class="item" onclick="openDetail(${data.indexOf(x)})">
-<img loading="lazy" src="${poster(x)}" alt="${x[0]}">
+
+function showList(){
+document.getElementById("list").innerHTML=shows.map((x,i)=>`
+<div class="item" onclick="showDetails(${i})">
+<img loading="lazy" src="${poster(x[0])}" alt="${x[0]}">
 <div class="info">
-<h3>${x[0]}</h3>
+<h3>${i+1}. ${x[0]}</h3>
 <p>نام اصلی: ${x[1]}</p>
 <p>سال ساخت: ${x[2]}</p>
 <p>کشور: ترکیه 🇹🇷</p>
 <p>ژانر: ${x[3]}</p>
 <p>⭐ امتیاز: ثبت نشده</p>
-</div></div>`).join("") || "<p>سریالی پیدا نشد.</p>";
+</div>
+</div>
+`).join("");
 }
-function openDetail(i){
-let x=data[i],d=document.getElementById("detail");
+
+function showDetails(i){
+const x=shows[i];
+const d=document.getElementById("detail");
 d.style.display="block";
-d.innerHTML=`<h2>${x[0]}</h2><img src="${poster(x)}"><p>نام اصلی: ${x[1]}</p><p>سال ساخت: ${x[2]}</p><p>کشور: ترکیه</p><p>ژانر: ${x[3]}</p><p>امتیاز: ثبت نشده</p><button onclick="document.getElementById('detail').style.display='none'">بستن</button>`;
+d.innerHTML=`
+<h2>${x[0]}</h2>
+<img src="${poster(x[0])}" alt="${x[0]}">
+<p>نام اصلی: ${x[1]}</p>
+<p>سال ساخت: ${x[2]}</p>
+<p>کشور سازنده: ترکیه</p>
+<p>ژانر: ${x[3]}</p>
+<p>امتیاز: ثبت نشده</p>
+<button onclick="document.getElementById('detail').style.display='none'">بستن اطلاعات</button>
+`;
 d.scrollIntoView({behavior:"smooth"});
 }
-render();
+showList();
 </script>
 </body>
 </html>
