@@ -204,3 +204,119 @@ showList();
 </script>
 </body>
 </html>
+<section class="series-section" dir="rtl">
+  <h2>سریال‌های دنیای فیلم</h2>
+
+  <div class="series-card">
+    <h3>سریال نمونه</h3>
+
+    <label>انتخاب فصل:</label>
+    <select id="season" onchange="showEpisodes()">
+      <option value="1">فصل اول</option>
+      <option value="2">فصل دوم</option>
+      <option value="3">فصل سوم</option>
+    </select>
+
+    <h3>قسمت‌های سریال</h3>
+    <div id="episodes"></div>
+
+    <div id="playerBox" style="display:none">
+      <h3 id="episodeTitle"></h3>
+
+      <select id="quality" onchange="changeQuality()">
+        <option value="480">480p</option>
+        <option value="720">720p HD</option>
+        <option value="1080">1080p Full HD</option>
+      </select>
+
+      <video id="videoPlayer" controls playsinline
+        style="width:100%;margin-top:12px">
+      </video>
+    </div>
+  </div>
+</section>
+
+<style>
+.series-section {
+  background:#101010;
+  color:#d6ad55;
+  padding:20px;
+  border-radius:15px;
+}
+.series-card {
+  background:#202020;
+  padding:15px;
+  border-radius:12px;
+}
+.series-section select,
+.series-section button {
+  background:#d6ad55;
+  color:#111;
+  padding:10px;
+  margin:5px;
+  border:0;
+  border-radius:7px;
+}
+.episode-btn {
+  display:inline-block;
+  cursor:pointer;
+}
+</style>
+
+<script>
+const seriesData = {
+  1: {count:10},
+  2: {count:10},
+  3: {count:10}
+};
+
+// لینک‌های مجاز پخش هر قسمت را اینجا قرار بده
+const videoLinks = {};
+
+let currentEpisode = 1;
+
+function showEpisodes() {
+  const season = document.getElementById("season").value;
+  const container = document.getElementById("episodes");
+
+  container.innerHTML = "";
+
+  for(let i=1; i<=seriesData[season].count; i++) {
+    const btn = document.createElement("button");
+    btn.className = "episode-btn";
+    btn.textContent = "قسمت " + i;
+    btn.onclick = () => playEpisode(season,i);
+    container.appendChild(btn);
+  }
+}
+
+function playEpisode(season, episode) {
+  currentEpisode = episode;
+  document.getElementById("episodeTitle").textContent =
+    "فصل " + season + " - قسمت " + episode;
+
+  document.getElementById("playerBox").style.display = "block";
+  changeQuality();
+}
+
+function changeQuality() {
+  const season = document.getElementById("season").value;
+  const quality = document.getElementById("quality").value;
+  const key = season + "-" + currentEpisode + "-" + quality;
+  const link = videoLinks[key];
+
+  const player = document.getElementById("videoPlayer");
+
+  if(!link) {
+    player.removeAttribute("src");
+    alert("لینک مجاز پخش این کیفیت هنوز ثبت نشده است.");
+    return;
+  }
+
+  player.src = link;
+  player.load();
+  player.play().catch(()=>{});
+}
+
+showEpisodes();
+</script>
