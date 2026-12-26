@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سریال‌های ترکی | دنیای فیلم</title>
+<style>
+body{margin:0;background:#101010;color:white;font-family:Tahoma}
+header{text-align:center;padding:22px;color:#d4af37}
+h1{margin:0}
+.search{width:90%;display:block;margin:10px auto 20px;padding:13px;border:1px solid #d4af37;border-radius:10px;background:#222;color:white;font-size:15px}
+#series{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+.card{background:#202020;border-radius:12px;overflow:hidden;border:1px solid #383838}
+.card img{width:100%;height:220px;object-fit:cover;background:#333}
+.card h3{font-size:14px;color:#e3c15b;padding:0 9px}
+.card p{font-size:11px;color:#ccc;padding:0 9px;line-height:2}
+.card button{background:#b18b25;color:#111;border:0;padding:10px;width:100%;font-weight:bold}
+#details{display:none;position:fixed;inset:0;background:#111;overflow:auto;padding:20px;z-index:5}
+#details img{width:65%;max-height:300px;object-fit:contain;display:block;margin:auto}
+#details h2{color:#d4af37;text-align:center}
+#details p{line-height:2;font-size:14px}
+.close{background:#d4af37;padding:12px;border:0;border-radius:8px;width:100%}
+</style>
+</head>
+<body>
+
+<header>
+<h1>دنیای فیلم</h1>
+<p>بخش سریال‌های ترکی 🇹🇷</p>
+</header>
+
+<input class="search" id="search"
+placeholder="نام سریال را جستجو کنید...">
+
+<div id="series"></div>
+
+<div id="details">
+<button class="close" onclick="closeDetails()">بازگشت</button>
+<div id="detailContent"></div>
+</div>
+
+<script>
+const names=[
+"Kurulus Osman","Yasak Elma","Kardeslerim",
+"Sen Cal Kapimi","Kara Sevda","Ezel",
+"Cukur","Ask Laftan Anlamaz","Erkenci Kus",
+"Muhtesem Yuzyil","Fatmagulun Sucu Ne",
+"Istanbullu Gelin","Mucize Doktor","Camdaki Kiz",
+"Kizilcik Serbeti","Yali Capkini","Yargi",
+"Atiye","Hakan: Muhafiz","Içerde",
+"Teşkilat","Bir Zamanlar Cukurova",
+"Anne","Kadin","Kizim","Uzak Sehir",
+"Bahar","Aile","Gulcemal","Yabani",
+"Alparslan","Uyanis Buyuk Selcuklu",
+"Mehmed Fetihler Sultani","Barbaroslar",
+"Kuzey Guney","Karadayi","Poyraz Karayel",
+"Kiraz Mevsimi","Afili Ask","Ada Masali",
+"Son Yaz","Maraşlı","Ramo","Baba",
+"Uc Kurus","Kuzgun","Sahsiyet","Boru",
+"Bir Litre Goz Yasi","Gulperi"
+];
+
+const root=document.getElementById("series");
+let allShows=[];
+
+function clean(s){
+return (s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").trim();
+}
+
+async function loadShows(){
+root.innerHTML="<p>در حال دریافت اطلاعات سریال‌ها...</p>";
+let results=await Promise.all(names.map(async name=>{
+try{
+let r=await fetch("https://api.tvmaze.com/singlesearch/shows?q="+encodeURIComponent(name)+"&embed=cast");
+if(!r.ok)return null;
+return await r.json();
+}catch(e){return null}
+}));
+let seen=new Set();
+allShows=results.filter(s=>{
+if(!s||seen.has(s.id))return false;
+seen.add(s.id);
+return true;
+});
+showShows(allShows);
+}
+
+function showShows(data){
+root.innerHTML="";
+data.forEach(s=>{
+let card=document.createElement("article");
+card.className="card";
+let img=document.createElement("img");
+img.src=s.image?.medium||"";
+img.alt=s.name;
+img.loading="lazy";
+let h=document.createElement("h3");
+h.textContent=s.name;
+let p=document.createElement("p");
+p.textContent=(s.premiered||"سال نامشخص")+" | "+(s.genres||[]).join("، ");
+let btn=document.createElement("button");
+btn.textContent="مشاهده مشخصات";
+btn.onclick=()=>openDetails(s);
+card.append(img,h,p,btn);
+root.append(card);
+});
+if(!data.length)root.textContent="سریالی پیدا نشد.";
+}
+
+function openDetails(s){
+document.getElementById("details").style.display="block";
+let cast=s._embedded?.cast||[];
+let actors=cast.slice(0,8).map(c=>c.person.name+" (نقش: "+c.character.name+")").join("، ");
+let summary=clean(s.summary)||"خلاصه داستان ثبت نشده است.";
+document.getElementById("detailContent").innerHTML="";
+let box=document.getElementById("detailContent");
+let img=document.createElement("img");
+img.src=s.image?.original||s.image?.medium||"";
+img.alt=s.name;
+let title=document.createElement("h2");
+title.textContent=s.name;
+box.append(img,title);
+const fields=[
+["نام اصلی",s.name],
+["سال شروع",s.premiered||"نامشخص"],
+["سال پایان",s.ended||"در حال پخش / نامشخص"],
+["ژانر",(s.genres||[]).join("، ")||"نامشخص"],
+["امتیاز",s.rating?.average??"ثبت نشده"],
+["وضعیت پخش",s.status||"نامشخص"],
+["زبان",s.language||"نامشخص"],
+["کشور",s.network?.country?.name||s.webChannel?.country?.name||"نامشخص"],
+["مدت هر قسمت",s.averageRuntime?s.averageRuntime+" دقیقه":"نامشخص"],
+["بازیگران",actors||"اطلاعات ثبت نشده"],
+["خلاصه داستان",summary]
+];
+fields.forEach(([label,value])=>{
+let p=document.createElement("p");
+let strong=document.createElement("strong");
+strong.textContent=label+": ";
+p.append(strong,document.createTextNode(value));
+box.append(p);
+});
+let credit=document.createElement("p");
+credit.textContent="اطلاعات: TVmaze";
+box.append(credit);
+}
+
+function closeDetails(){
+document.getElementById("details").style.display="none";
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+let q=e.target.value.toLowerCase();
+showShows(allShows.filter(s=>s.name.toLowerCase().includes(q)));
+});
+
+loadShows();
+</script>
+</body>
+</html>
