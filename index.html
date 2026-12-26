@@ -4,100 +4,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دنیای فیلم | سریال‌های ترکی</title>
+<title>سریال‌های ترکی | دنیای فیلم</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Tahoma,Arial}
-header{background:#191919;padding:22px;text-align:center;border-bottom:2px solid #d5a52b}
-header h1{color:#e6bd52;margin:0}
-header p{color:#bbb}
-.container{padding:15px;max-width:750px;margin:auto}
-input{width:100%;padding:15px;border-radius:10px;border:1px solid #bd9635;background:#222;color:white;font-size:16px;margin:12px 0 20px}
-h2{color:#e6bd52;font-size:20px}
-.series{display:flex;gap:13px;background:#1c1c1c;border:1px solid #393020;padding:10px;margin-bottom:12px;border-radius:12px;cursor:pointer;min-height:145px}
-.series img{width:95px;height:130px;object-fit:cover;border-radius:8px;background:#333}
+body{margin:0;background:#101010;color:white;font-family:Tahoma}
+header{text-align:center;background:#191919;padding:22px;border-bottom:2px solid #d5aa45}
+header h1{color:#e9bd50;margin:0}
+main{max-width:750px;margin:auto;padding:15px}
+h2{color:#e9bd50}
+input{width:100%;padding:15px;background:#222;color:white;border:1px solid #b68b30;border-radius:10px;font-size:16px;margin:10px 0 20px}
+.item{display:flex;gap:12px;padding:12px;margin-bottom:12px;background:#202020;border:1px solid #493b20;border-radius:12px;cursor:pointer}
+.item img{width:100px;height:140px;object-fit:cover;border-radius:8px;background:#333}
 .info{flex:1}
-.info h3{margin:8px 0;color:#e8c15c}
-.info p{font-size:12px;color:#ccc;line-height:2;margin:3px 0}
-.rating{color:#ffc94b}
-button{background:#bd9130;border:0;padding:9px 14px;border-radius:7px;color:#111;font-weight:bold}
-#details{display:none;background:#222;padding:18px;border:1px solid #bd9635;border-radius:12px;margin:15px 0}
-#details img{width:140px;height:190px;object-fit:cover;border-radius:8px}
-.empty{text-align:center;color:#aaa;padding:25px}
+.info h3{color:#edc65e;margin:8px 0}
+.info p{font-size:12px;color:#ddd;line-height:1.9;margin:3px 0}
+#detail{display:none;background:#242424;padding:15px;margin-bottom:18px;border:1px solid #d0a43c;border-radius:10px}
+#detail img{width:130px;height:180px;object-fit:cover}
+button{background:#d4a638;padding:9px 16px;border:0;border-radius:7px}
 </style>
 </head>
 <body>
 <header>
 <h1>🎬 دنیای فیلم</h1>
-<p>بخش سریال‌های ترکی</p>
+<p>مجموعه سریال‌های ترکی</p>
 </header>
-<div class="container">
+<main>
 <h2>سریال‌های ترکی</h2>
-<input id="search" placeholder="نام سریال را جستجو کنید..." oninput="showSeries()">
-<div id="details"></div>
+<input id="search" placeholder="جستجوی نام سریال..." oninput="render()">
+<div id="detail"></div>
 <div id="list"></div>
-</div>
+</main>
 <script>
-const names=[
-"قیام عثمان","حریم سلطان","عشق ممنوع","گودال","چوکور",
-"خواهران و برادران","استخوان","عشق اجاره‌ای","سیب ممنوعه","عروس استانبول",
-"دختر سفیر","ازمیر","شخصیت","حکایت ما","آقای اشتباه",
-"تو درم را بزن","عشق منطق انتقام","پسرم","قضاوت","خانواده",
-"شربت زغال اخته","چشم چران عمارت","یک عشق هزار و یک شب","فاطماگل","پسران",
-"نفوذی","محکوم","وحشی","تشکیلات","بهار",
-"خواهران","پزشک دهکده","آقای اشتباه","دروغگو","عشق سیاه",
-"کارادایی","عمر","گلپری","دکتر معجزه","پرنده سحرخیز",
-"عطر عشق","شمیم عشق","ماه پیکر","کوزی گونی","مدرسه",
-"عشق از نو","دخترم","مادر","پدر","زندگی گمشده",
-"رازهای خانوادگی","سقوط","سه سکه","آتش","بی گناه",
-"عشق ۱۰۱","نیمه شب در پرا پالاس","گرگ","محافظ","هدیه",
-"شاهماران","فاتح","سلطان","علیه سرنوشت","انتقام",
-"روزی روزگاری","حکایت یک عشق","قصه جزیره","قلبم را بگیر","دروغ کوچک بزرگ",
-"بوی توت فرنگی","دختر سفیر","عشق تجملاتی","خانواده بزرگ","دختر سفیر",
-"پایتخت عبدالحمید","وطنم تویی","آشیانه پرندگان","عشق و غرور","زندگی زیباست",
-"مسیر زندگی","زندانی عشق","روزگار تلخ","قلب شکسته","آخرین تابستان",
-"شهر دور","بی رحم","گناهکار","آرزو","فراموش شده",
-"شکارچی","سایه","دوستان","راه عشق","سرنوشت"
+const data=[
+["قیام عثمان","Kuruluş Osman",2019,"تاریخی، اکشن"],
+["حریم سلطان","Muhteşem Yüzyıl",2011,"تاریخی، درام"],
+["عشق ممنوع","Aşk-ı Memnu",2008,"عاشقانه، درام"],
+["چوکور","Çukur",2017,"اکشن، جنایی"],
+["خواهران و برادران","Kardeşlerim",2021,"درام"],
+["عشق اجاره‌ای","Kiralık Aşk",2015,"کمدی، عاشقانه"],
+["سیب ممنوعه","Yasak Elma",2018,"درام"],
+["عروس استانبول","İstanbullu Gelin",2017,"عاشقانه"],
+["دختر سفیر","Sefirin Kızı",2019,"درام"],
+["نفوذی","İçerde",2016,"اکشن، جنایی"],
+["پرنده سحرخیز","Erkenci Kuş",2018,"کمدی، عاشقانه"],
+["تو درم را بزن","Sen Çal Kapımı",2020,"عاشقانه"],
+["قضاوت","Yargı",2021,"جنایی، درام"],
+["محکوم","Mahkum",2021,"هیجانی"],
+["تشکیلات","Teşkilat",2021,"اکشن"],
+["شربت زغال اخته","Kızılcık Şerbeti",2022,"درام"],
+["چشم چران عمارت","Yalı Çapkını",2022,"عاشقانه"],
+["بهار","Bahar",2024,"درام"],
+["وحشی","Yabani",2023,"درام"],
+["خانواده","Aile",2023,"جنایی، درام"],
+["گودال","Çukur",2017,"اکشن"],
+["فاطماگل","Fatmagül'ün Suçu Ne?",2010,"درام"],
+["کارادایی","Karadayı",2012,"جنایی"],
+["کوزی گونی","Kuzey Güney",2011,"درام"],
+["عشق ۱۰۱","Aşk 101",2020,"نوجوانانه"],
+["محافظ","Hakan: Muhafız",2018,"فانتزی"],
+["هدیه","Atiye",2019,"معمایی"],
+["نیمه شب در پرا پالاس","Pera Palas'ta Gece Yarısı",2022,"معمایی"],
+["شاهماران","Şahmaran",2023,"فانتزی"],
+["پایتخت عبدالحمید","Payitaht Abdülhamid",2017,"تاریخی"],
+["وطنم تویی","Vatanım Sensin",2016,"تاریخی"],
+["عشق سیاه","Kara Sevda",2015,"عاشقانه"],
+["عشق از نو","Aşk Yeniden",2015,"کمدی"],
+["دخترم","Kızım",2018,"درام"],
+["مادر","Anne",2016,"درام"],
+["دکتر معجزه","Mucize Doktor",2019,"پزشکی"],
+["عطر عشق","Dolunay",2017,"عاشقانه"],
+["بوی توت فرنگی","Çilek Kokusu",2015,"عاشقانه"],
+["عشق منطق انتقام","Aşk Mantık İntikam",2021,"کمدی"],
+["قصه جزیره","Ada Masalı",2021,"عاشقانه"],
+["آخرین تابستان","Son Yaz",2021,"جنایی"],
+["سه سکه","Üç Kuruş",2021,"جنایی"],
+["بی گناه","Masum",2017,"جنایی"],
+["شخصیت","Şahsiyet",2018,"جنایی"],
+["گرگ","Börü",2018,"اکشن"],
+["فاتح","Fatih",2013,"تاریخی"],
+["عمر","Ömer",2023,"درام"],
+["شهر دور","Uzak Şehir",2024,"درام"],
+["خانواده بزرگ","Geniş Aile",2009,"کمدی"],
+["عشق تجملاتی","Afili Aşk",2019,"کمدی"],
+["پسرم","Oğlum",2022,"درام"],
+["دروغگو","Yalancı",2021,"هیجانی"],
+["گلپری","Gülperi",2018,"درام"],
+["روزی روزگاری","Öyle Bir Geçer Zaman Ki",2010,"درام"],
+["ماه پیکر","Kösem",2015,"تاریخی"],
+["عشق و غرور","Aşk ve Gurur",2017,"درام"],
+["زندگی زیباست","Hayat Güzeldir",2016,"درام"],
+["قلب شکسته","Kırgın Çiçekler",2015,"درام"],
+["عشق سیاه و سفید","Siyah Beyaz Aşk",2017,"عاشقانه"],
+["آقای اشتباه","Bay Yanlış",2020,"کمدی"],
+["دروغ کوچک بزرگ","Ufak Tefek Cinayetler",2017,"معمایی"],
+["دختران آفتاب","Güneşin Kızları",2015,"درام"],
+["پرنده خوش اقبال","Kuş Uçuşu",2022,"درام"],
+["سایه","Gölge",2019,"هیجانی"],
+["رازهای خانوادگی","Aile Sırları",2020,"درام"],
+["بی رحم","Gaddar",2024,"اکشن"],
+["گناهکار","Günahkar",2014,"درام"],
+["پسران","Delikanlı",2016,"درام"],
+["زندگی گمشده","Kayıp",2013,"درام"],
+["دخترک کوچک","Küçük Gelin",2013,"درام"],
+["شمال جنوب","Kuzey Güney",2011,"درام"],
+["عشق بی پایان","Bitmeyen Şarkı",2010,"عاشقانه"],
+["زندگی نو","Yeni Hayat",2020,"درام"],
+["عشق و جزا","Aşk ve Ceza",2010,"عاشقانه"],
+["عمر گل لاله","Lale Devri",2010,"درام"],
+["راه عشق","Aşk Yolu",2015,"عاشقانه"],
+["قلبم را بگیر","Kalbimi Al",2018,"عاشقانه"],
+["دروغ بزرگ","Büyük Yalan",2004,"درام"],
+["پدر","Baba",2022,"درام"],
+["خانواده من","Bizim Aile",2018,"درام"],
+["عشق و امید","Aşk ve Umut",2022,"عاشقانه"],
+["راز","Sır",2020,"معمایی"],
+["آرزو","Dilek",2019,"درام"],
+["سرنوشت","Kader",2017,"درام"],
+["زندانی عشق","Esaret",2022,"درام"],
+["روزگار تلخ","Acı Hayat",2005,"درام"],
+["قصه یک عشق","Bir Aşk Hikayesi",2013,"عاشقانه"],
+["زندگی","Hayat",2014,"درام"],
+["دوستان","Arkadaşlar",2019,"کمدی"],
+["آخرین ایستگاه","Son Durak",2020,"درام"],
+["عشق پنهان","Gizli Aşk",2018,"عاشقانه"],
+["مسیر زندگی","Hayat Yolu",2016,"درام"],
+["شکارچی","Avcı",2022,"اکشن"],
+["آتش","Ateş",2019,"درام"],
+["فراموش شده","Unutulmuş",2018,"درام"],
+["قلب من","Kalbim",2017,"عاشقانه"],
+["یک عشق هزار و یک شب","Binbir Gece",2006,"درام"],
+["حکایت ما","Bizim Hikaye",2017,"درام"],
+["دختر استانبول","İstanbullu Kız",2020,"درام"],
+["پسر خوب","İyi Oğlan",2021,"درام"],
+["عشق و انتقام","Aşk ve İntikam",2019,"عاشقانه"]
 ];
 
-const years=[2017,2011,2008,2017,2017,2021,2022,2015,2018,2017,
-2019,2020,2018,2017,2020,2020,2021,2021,2021,2023,
-2022,2022,2006,2010,2014,2016,2021,2023,2018,2024];
-
-function poster(name){
-return "https://placehold.co/300x420/202020/d8ad45?text="+encodeURIComponent(name);
+function poster(x){
+return "https://placehold.co/300x420/202020/D8B24A?text="+encodeURIComponent(x[0]);
 }
-function showSeries(){
+function render(){
 let q=document.getElementById("search").value.trim().toLowerCase();
-let result=names.map((name,i)=>({name,i})).filter(x=>x.name.toLowerCase().includes(q));
-document.getElementById("list").innerHTML=result.map(x=>`
-<div class="series" onclick="details(${x.i})">
-<img src="${poster(x.name)}" alt="${x.name}">
+let found=data.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q));
+document.getElementById("list").innerHTML=found.map(x=>`
+<div class="item" onclick="openDetail(${data.indexOf(x)})">
+<img loading="lazy" src="${poster(x)}" alt="${x[0]}">
 <div class="info">
-<h3>${x.name}</h3>
+<h3>${x[0]}</h3>
+<p>نام اصلی: ${x[1]}</p>
+<p>سال ساخت: ${x[2]}</p>
 <p>کشور: ترکیه 🇹🇷</p>
-<p>سال ساخت: ${years[x.i%years.length]}</p>
-<p>ژانر: درام، عاشقانه</p>
-<p class="rating">⭐ امتیاز: ثبت نشده</p>
-</div>
-</div>`).join("") || '<div class="empty">سریالی پیدا نشد.</div>';
+<p>ژانر: ${x[3]}</p>
+<p>⭐ امتیاز: ثبت نشده</p>
+</div></div>`).join("") || "<p>سریالی پیدا نشد.</p>";
 }
-function details(i){
-let name=names[i];
-let d=document.getElementById("details");
+function openDetail(i){
+let x=data[i],d=document.getElementById("detail");
 d.style.display="block";
-d.innerHTML=`
-<h2>${name}</h2>
-<img src="${poster(name)}">
-<p>نام سریال: ${name}</p>
-<p>کشور سازنده: ترکیه</p>
-<p>سال ساخت: ${years[i%years.length]}</p>
-<p>ژانر: درام و عاشقانه</p>
-<p>امتیاز: ثبت نشده</p>
-<button onclick="document.getElementById('details').style.display='none'">بستن اطلاعات</button>`;
+d.innerHTML=`<h2>${x[0]}</h2><img src="${poster(x)}"><p>نام اصلی: ${x[1]}</p><p>سال ساخت: ${x[2]}</p><p>کشور: ترکیه</p><p>ژانر: ${x[3]}</p><p>امتیاز: ثبت نشده</p><button onclick="document.getElementById('detail').style.display='none'">بستن</button>`;
 d.scrollIntoView({behavior:"smooth"});
 }
-showSeries();
+render();
 </script>
 </body>
 </html>
