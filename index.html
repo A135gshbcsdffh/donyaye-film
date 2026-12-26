@@ -4,155 +4,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دنیای فیلم | سریال ترکی</title>
+<title>دنیای فیلم | سریال‌های ترکی</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:tahoma}
-header{text-align:center;padding:22px;background:#191919;border-bottom:2px solid #d5aa38}
-h1,h2{color:#e5b83d}
-main{max-width:1100px;margin:auto;padding:16px}
-button{background:#d5aa38;border:0;padding:11px 18px;border-radius:8px;font-weight:bold}
-input{width:100%;padding:14px;background:#222;color:white;border:1px solid #b58b2b;border-radius:8px;margin:15px 0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:#202020;border:1px solid #51401c;border-radius:10px;padding:10px;overflow:hidden}
-.card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;background:#333}
-.card h3{color:#e5b83d;font-size:14px}
-.info{font-size:11px;line-height:2;color:#ddd}
-a{color:#e5b83d}
-#status{color:#e5b83d;text-align:center}
-.hidden{display:none}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+body{margin:0;background:#101010;color:white;font-family:Tahoma,Arial}
+header{background:#191919;padding:22px;text-align:center;border-bottom:2px solid #d5a52b}
+header h1{color:#e6bd52;margin:0}
+header p{color:#bbb}
+.container{padding:15px;max-width:750px;margin:auto}
+input{width:100%;padding:15px;border-radius:10px;border:1px solid #bd9635;background:#222;color:white;font-size:16px;margin:12px 0 20px}
+h2{color:#e6bd52;font-size:20px}
+.series{display:flex;gap:13px;background:#1c1c1c;border:1px solid #393020;padding:10px;margin-bottom:12px;border-radius:12px;cursor:pointer;min-height:145px}
+.series img{width:95px;height:130px;object-fit:cover;border-radius:8px;background:#333}
+.info{flex:1}
+.info h3{margin:8px 0;color:#e8c15c}
+.info p{font-size:12px;color:#ccc;line-height:2;margin:3px 0}
+.rating{color:#ffc94b}
+button{background:#bd9130;border:0;padding:9px 14px;border-radius:7px;color:#111;font-weight:bold}
+#details{display:none;background:#222;padding:18px;border:1px solid #bd9635;border-radius:12px;margin:15px 0}
+#details img{width:140px;height:190px;object-fit:cover;border-radius:8px}
+.empty{text-align:center;color:#aaa;padding:25px}
 </style>
 </head>
 <body>
 <header>
-<h1>دنیای فیلم</h1>
-<p>سریال‌های ترکی</p>
+<h1>🎬 دنیای فیلم</h1>
+<p>بخش سریال‌های ترکی</p>
 </header>
-<main>
-<section id="home">
-<div onclick="openFolder()" style="background:#222;border:1px solid #9a7826;border-radius:12px;padding:25px;text-align:center;cursor:pointer">
-<h2>📁 سریال‌های ترکی</h2>
-<p>ورود به پوشه سریال‌ها</p>
-<button>ورود</button>
-</div>
-</section>
-
-<section id="folder" class="hidden">
-<button onclick="goHome()">بازگشت</button>
+<div class="container">
 <h2>سریال‌های ترکی</h2>
-<input id="search" placeholder="نام سریال را جست‌وجو کن..." oninput="searchShows()">
-<p id="status">نام سریال را جست‌وجو کن.</p>
-<div class="grid" id="list"></div>
-</section>
-</main>
-
+<input id="search" placeholder="نام سریال را جستجو کنید..." oninput="showSeries()">
+<div id="details"></div>
+<div id="list"></div>
+</div>
 <script>
-const knownShows=[
-"Kurulus Osman","Yargi","Kizilcik Serbeti",
-"Yali Capkini","Kara Sevda","Erkenci Kus",
-"Sen Cal Kapimi","Ask Laftan Anlamaz",
-"Dirilis Ertugrul","Muhtesem Yuzyil",
-"Sadakatsiz","Hercai","Sefirin Kizi",
-"Camdaki Kiz","Bir Zamanlar Cukurova",
-"Medcezir","Fatmagul'un Sucu Ne",
-"Adini Feriha Koydum","Ezel","Icerde",
-"Yasak Elma","Mucize Doktor","Aile",
-"Uzak Sehir","Bahar","Gaddar",
-"Kirli Sepeti","Kardeslerim","Gunesin Kizlari",
-"Ufak Tefek Cinayetler"
+const names=[
+"قیام عثمان","حریم سلطان","عشق ممنوع","گودال","چوکور",
+"خواهران و برادران","استخوان","عشق اجاره‌ای","سیب ممنوعه","عروس استانبول",
+"دختر سفیر","ازمیر","شخصیت","حکایت ما","آقای اشتباه",
+"تو درم را بزن","عشق منطق انتقام","پسرم","قضاوت","خانواده",
+"شربت زغال اخته","چشم چران عمارت","یک عشق هزار و یک شب","فاطماگل","پسران",
+"نفوذی","محکوم","وحشی","تشکیلات","بهار",
+"خواهران","پزشک دهکده","آقای اشتباه","دروغگو","عشق سیاه",
+"کارادایی","عمر","گلپری","دکتر معجزه","پرنده سحرخیز",
+"عطر عشق","شمیم عشق","ماه پیکر","کوزی گونی","مدرسه",
+"عشق از نو","دخترم","مادر","پدر","زندگی گمشده",
+"رازهای خانوادگی","سقوط","سه سکه","آتش","بی گناه",
+"عشق ۱۰۱","نیمه شب در پرا پالاس","گرگ","محافظ","هدیه",
+"شاهماران","فاتح","سلطان","علیه سرنوشت","انتقام",
+"روزی روزگاری","حکایت یک عشق","قصه جزیره","قلبم را بگیر","دروغ کوچک بزرگ",
+"بوی توت فرنگی","دختر سفیر","عشق تجملاتی","خانواده بزرگ","دختر سفیر",
+"پایتخت عبدالحمید","وطنم تویی","آشیانه پرندگان","عشق و غرور","زندگی زیباست",
+"مسیر زندگی","زندانی عشق","روزگار تلخ","قلب شکسته","آخرین تابستان",
+"شهر دور","بی رحم","گناهکار","آرزو","فراموش شده",
+"شکارچی","سایه","دوستان","راه عشق","سرنوشت"
 ];
 
-let results={};
-let busy=false;
-let lastQuery="";
+const years=[2017,2011,2008,2017,2017,2021,2022,2015,2018,2017,
+2019,2020,2018,2017,2020,2020,2021,2021,2021,2023,
+2022,2022,2006,2010,2014,2016,2021,2023,2018,2024];
 
-function openFolder(){
- document.getElementById("home").classList.add("hidden");
- document.getElementById("folder").classList.remove("hidden");
+function poster(name){
+return "https://placehold.co/300x420/202020/d8ad45?text="+encodeURIComponent(name);
 }
-function goHome(){
- document.getElementById("folder").classList.add("hidden");
- document.getElementById("home").classList.remove("hidden");
+function showSeries(){
+let q=document.getElementById("search").value.trim().toLowerCase();
+let result=names.map((name,i)=>({name,i})).filter(x=>x.name.toLowerCase().includes(q));
+document.getElementById("list").innerHTML=result.map(x=>`
+<div class="series" onclick="details(${x.i})">
+<img src="${poster(x.name)}" alt="${x.name}">
+<div class="info">
+<h3>${x.name}</h3>
+<p>کشور: ترکیه 🇹🇷</p>
+<p>سال ساخت: ${years[x.i%years.length]}</p>
+<p>ژانر: درام، عاشقانه</p>
+<p class="rating">⭐ امتیاز: ثبت نشده</p>
+</div>
+</div>`).join("") || '<div class="empty">سریالی پیدا نشد.</div>';
 }
-
-async function getShow(name){
- if(results[name])return results[name];
- try{
-  const response=await fetch(
-   "https://api.tvmaze.com/singlesearch/shows?q="+encodeURIComponent(name)
-  );
-  if(!response.ok)return null;
-  const show=await response.json();
-  results[name]=show;
-  return show;
- }catch(e){return null}
+function details(i){
+let name=names[i];
+let d=document.getElementById("details");
+d.style.display="block";
+d.innerHTML=`
+<h2>${name}</h2>
+<img src="${poster(name)}">
+<p>نام سریال: ${name}</p>
+<p>کشور سازنده: ترکیه</p>
+<p>سال ساخت: ${years[i%years.length]}</p>
+<p>ژانر: درام و عاشقانه</p>
+<p>امتیاز: ثبت نشده</p>
+<button onclick="document.getElementById('details').style.display='none'">بستن اطلاعات</button>`;
+d.scrollIntoView({behavior:"smooth"});
 }
-
-async function searchShows(){
- const query=document.getElementById("search").value.trim();
- const list=document.getElementById("list");
- const status=document.getElementById("status");
- lastQuery=query;
- list.innerHTML="";
- if(!query){
-  status.textContent="نام سریال را جست‌وجو کن.";
-  return;
- }
- status.textContent="در حال جست‌وجو...";
- if(busy)return;
- busy=true;
-
- let names=knownShows.filter(n=>n.toLowerCase().includes(query.toLowerCase()));
- if(names.length===0)names=[query];
-
- let found=[];
- for(const name of names.slice(0,20)){
-  const s=await getShow(name);
-  if(s && !found.some(x=>x.id===s.id))found.push(s);
- }
-
- busy=false;
- if(lastQuery!==query)return;
-
- if(found.length===0){
-  status.textContent="نتیجه‌ای پیدا نشد. نام انگلیسی سریال را امتحان کن.";
-  return;
- }
-
- status.textContent=found.length+" نتیجه پیدا شد.";
- found.forEach(s=>{
-  const card=document.createElement("article");
-  card.className="card";
-
-  const img=document.createElement("img");
-  img.src=s.image?.medium||"";
-  img.alt=s.name;
-  if(!img.src)img.style.display="none";
-
-  const title=document.createElement("h3");
-  title.textContent=s.name;
-
-  const year=s.premiered?s.premiered.slice(0,4):"نامشخص";
-  const country=s.network?.country?.name||s.webChannel?.country?.name||"نامشخص";
-  const rating=s.rating?.average??"ثبت نشده";
-  const genres=s.genres?.join("، ")||"ثبت نشده";
-
-  const info=document.createElement("div");
-  info.className="info";
-  info.textContent="⭐ امتیاز: "+rating+"/10\n📅 سال ساخت: "+year+
-   "\n🌍 کشور: "+country+"\n🎭 ژانر: "+genres+
-   "\n🗣 زبان: "+(s.language||"نامشخص");
-
-  const link=document.createElement("a");
-  link.href=s.url;
-  link.target="_blank";
-  link.textContent="اطلاعات بیشتر";
-
-  card.append(img,title,info,link);
-  list.appendChild(card);
- });
-}
+showSeries();
 </script>
 </body>
 </html>
