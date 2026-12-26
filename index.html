@@ -1,3 +1,248 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دنیای فیلم</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Tahoma}
+header{text-align:center;padding:25px;color:#d4af37}
+header h1{font-size:27px}
+header p{color:#aaa}
+main{padding:15px}
+.section-title{color:#d4af37}
+.folders{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.folder{background:#242424;border:1px solid #55451e;border-radius:13px;padding:22px 8px;text-align:center;cursor:pointer}
+.folder .emoji{font-size:42px}
+.folder h3{font-size:14px;color:#e5c15b}
+.page{display:none}
+.page.active{display:block}
+.back{background:#d4af37;color:#111;border:0;border-radius:8px;padding:12px;margin-bottom:15px}
+#search{width:100%;padding:13px;background:#242424;color:white;border:1px solid #d4af37;border-radius:8px;margin-bottom:15px}
+#series{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#222;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover;background:#333}
+.card h3{font-size:13px;color:#e6c45b;padding:0 9px}
+.card p{font-size:11px;color:#ccc;padding:0 9px;line-height:2}
+.card button{width:100%;padding:12px;background:#bd982f;border:0;font-weight:bold}
+#details{display:none;position:fixed;inset:0;background:#111;z-index:5;overflow:auto;padding:18px}
+#details img{width:70%;max-height:300px;object-fit:contain;display:block;margin:auto}
+#details h2{text-align:center;color:#d4af37}
+#details p{font-size:13px;line-height:2}
+</style>
+</head>
+<body>
+
+<header>
+<h1>دنیای فیلم</h1>
+<p>DONYAYE FILM</p>
+</header>
+
+<main>
+<section id="home" class="page active">
+<h3 class="section-title">دسته‌بندی‌ها</h3>
+<div class="folders">
+<div class="folder" onclick="openFolder()">
+<div class="emoji">📁</div>
+<h3>سریال‌های ترکی</h3>
+<small>مشاهده سریال‌ها</small>
+</div>
+<div class="folder">
+<div class="emoji">🎬</div>
+<h3>فیلم‌ها</h3>
+<small>به‌زودی</small>
+</div>
+<div class="folder">
+<div class="emoji">📺</div>
+<h3>سریال‌های خارجی</h3>
+<small>به‌زودی</small>
+</div>
+<div class="folder">
+<div class="emoji">🇮🇷</div>
+<h3>سریال‌های ایرانی</h3>
+<small>به‌زودی</small>
+</div>
+</div>
+</section>
+
+<section id="turkish" class="page">
+<button class="back" onclick="goHome()">⬅ بازگشت به صفحه اصلی</button>
+<h3 class="section-title">🇹🇷 سریال‌های ترکی</h3>
+<input id="search" placeholder="نام سریال را جستجو کن...">
+<div id="series">در حال دریافت سریال‌ها...</div>
+</section>
+</main>
+
+<div id="details">
+<button class="back" onclick="closeDetails()">⬅ بازگشت</button>
+<div id="detailContent"></div>
+</div>
+
+<script>
+const names=[
+"Kurulus Osman",
+"Yasak Elma",
+"Kardeslerim",
+"Sen Cal Kapimi",
+"Kara Sevda",
+"Ezel",
+"Cukur",
+"Erkenci Kus",
+"Muhtesem Yuzyil",
+"Fatmagulun Sucu Ne",
+"Istanbullu Gelin",
+"Mucize Doktor",
+"Camdaki Kiz",
+"Kizilcik Serbeti",
+"Yali Capkini",
+"Yargi",
+"Atiye",
+"Hakan Muhafiz",
+"Icerde",
+"Teskilat",
+"Bir Zamanlar Cukurova",
+"Anne",
+"Kadin",
+"Kizim",
+"Uzak Sehir",
+"Bahar",
+"Aile",
+"Gulcemal",
+"Yabani",
+"Alparslan",
+"Uyanis Buyuk Selcuklu",
+"Mehmed Fetihler Sultani",
+"Barbaroslar",
+"Kuzey Guney",
+"Karadayi",
+"Poyraz Karayel",
+"Afili Ask",
+"Ada Masali",
+"Son Yaz",
+"Marasli",
+"Ramo",
+"Baba",
+"Uc Kurus",
+"Kuzgun",
+"Sahsiyet",
+"Boru",
+"Bir Litre Goz Yasi",
+"Gulperi",
+"Ask Laftan Anlamaz",
+"Kiraz Mevsimi"
+];
+
+let shows=[];
+
+function openFolder(){
+document.getElementById("home").classList.remove("active");
+document.getElementById("turkish").classList.add("active");
+if(!shows.length)loadSeries();
+}
+
+function goHome(){
+document.getElementById("turkish").classList.remove("active");
+document.getElementById("home").classList.add("active");
+}
+
+function clean(s){
+let d=document.createElement("div");
+d.innerHTML=s||"";
+return d.textContent||"";
+}
+
+async function loadSeries(){
+const box=document.getElementById("series");
+box.textContent="در حال دریافت پوسترها و اطلاعات سریال‌ها...";
+shows=[];
+for(let i=0;i<names.length;i+=5){
+const batch=names.slice(i,i+5);
+const results=await Promise.all(batch.map(async name=>{
+try{
+const r=await fetch(
+"https://api.tvmaze.com/search/shows?q="+encodeURIComponent(name)
+);
+if(!r.ok)return null;
+const data=await r.json();
+const match=data.find(x=>
+x.show.network?.country?.code==="TR" ||
+x.show.webChannel?.country?.code==="TR"
+);
+return match?.show||null;
+}catch(e){return null}
+}));
+shows.push(...results.filter(Boolean));
+render(shows);
+}
+if(!shows.length)box.textContent="اطلاعات دریافت نشد. اینترنت را بررسی و دوباره صفحه را باز کن.";
+}
+
+function render(data){
+const box=document.getElementById("series");
+box.innerHTML="";
+data.forEach(s=>{
+const card=document.createElement("div");
+card.className="card";
+const img=document.createElement("img");
+img.src=s.image?.medium||"";
+img.alt=s.name;
+img.loading="lazy";
+const title=document.createElement("h3");
+title.textContent=s.name;
+const info=document.createElement("p");
+info.textContent=(s.premiered||"سال نامشخص")+" | "+(s.genres||[]).join("، ");
+const btn=document.createElement("button");
+btn.textContent="مشاهده اطلاعات";
+btn.onclick=()=>openDetails(s);
+card.append(img,title,info,btn);
+box.append(card);
+});
+}
+
+function openDetails(s){
+const panel=document.getElementById("details");
+const content=document.getElementById("detailContent");
+content.innerHTML="";
+const img=document.createElement("img");
+img.src=s.image?.original||s.image?.medium||"";
+const h=document.createElement("h2");
+h.textContent=s.name;
+content.append(img,h);
+const cast=s._embedded?.cast||[];
+const fields=[
+["نام سریال",s.name],
+["سال شروع",s.premiered||"نامشخص"],
+["سال پایان",s.ended||"نامشخص"],
+["ژانر",(s.genres||[]).join("، ")],
+["امتیاز",s.rating?.average??"ثبت نشده"],
+["وضعیت",s.status||"نامشخص"],
+["زبان",s.language||"نامشخص"],
+["بازیگران",cast.slice(0,8).map(x=>x.person.name).join("، ")||"ثبت نشده"],
+["خلاصه داستان",clean(s.summary)||"ثبت نشده"]
+];
+fields.forEach(([a,b])=>{
+const p=document.createElement("p");
+const strong=document.createElement("strong");
+strong.textContent=a+": ";
+p.append(strong,document.createTextNode(b));
+content.append(p);
+});
+panel.style.display="block";
+}
+
+function closeDetails(){
+document.getElementById("details").style.display="none";
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+const q=e.target.value.toLowerCase();
+render(shows.filter(s=>s.name.toLowerCase().includes(q)));
+});
+</script>
+</body>
+</html>
+
 
 
