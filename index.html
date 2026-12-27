@@ -1,37 +1,110 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سریال‌های ترکی | دنیای فیلم</title>
+<title>دنیای فیلم | سریال‌های ترکی</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Tahoma}
-header{text-align:center;background:#191919;padding:22px;border-bottom:2px solid #d5aa45}
+body{
+ margin:0;background:#101010;color:white;
+ font-family:Tahoma
+}
+header{
+ text-align:center;background:#191919;
+ padding:22px;border-bottom:2px solid #d5aa45
+}
 header h1{color:#e9bd50;margin:0}
 header p{color:#ccc}
 main{max-width:750px;margin:auto;padding:14px}
 h2{color:#e9bd50}
-.item{display:flex;gap:12px;padding:12px;margin:12px 0;background:#202020;border:1px solid #514020;border-radius:12px;cursor:pointer}
-.item img{width:105px;height:145px;object-fit:cover;border-radius:8px}
+.item{
+ display:flex;gap:12px;padding:12px;margin:12px 0;
+ background:#202020;border:1px solid #514020;
+ border-radius:12px;cursor:pointer
+}
+.item img{
+ width:105px;height:145px;object-fit:cover;
+ border-radius:8px;background:#303030
+}
 .info{flex:1}
 .info h3{color:#edc65e;margin:7px 0}
 .info p{font-size:12px;color:#ddd;line-height:1.9;margin:3px 0}
-#detail{display:none;background:#242424;padding:15px;margin:15px 0;border:1px solid #d0a43c;border-radius:10px}
-#detail img{width:145px;height:200px;object-fit:cover}
-button{background:#d4a638;padding:10px 18px;border:0;border-radius:7px}
+#detail{
+ display:none;background:#242424;padding:15px;
+ margin:15px 0;border:1px solid #d0a43c;
+ border-radius:10px
+}
+#detail img{
+ width:145px;height:200px;object-fit:cover;
+ border-radius:8px
+}
+button,select{
+ background:#d4a638;padding:10px 18px;
+ border:0;border-radius:7px;margin:5px;
+ cursor:pointer
+}
+.series-section{
+ background:#101010;color:#d6ad55;
+ padding:20px;border-radius:15px;margin-top:25px
+}
+.series-card{
+ background:#202020;padding:15px;border-radius:12px
+}
+.episode-btn{display:inline-block}
+.poster-error{
+ width:105px;height:145px;background:#292929;
+ display:flex;align-items:center;justify-content:center;
+ color:#d6ad55;text-align:center;border-radius:8px;
+ font-size:12px
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🎬 دنیای فیلم</h1>
 <p>مجموعه سریال‌های ترکی</p>
 </header>
+
 <main>
 <h2>۱۰۰ سریال ترکی</h2>
 <div id="detail"></div>
 <div id="list"></div>
+
+<section class="series-section">
+<h2>فصل‌ها و قسمت‌های سریال</h2>
+
+<div class="series-card">
+<label>انتخاب فصل:</label>
+<select id="season" onchange="showEpisodes()">
+<option value="1">فصل اول</option>
+<option value="2">فصل دوم</option>
+<option value="3">فصل سوم</option>
+</select>
+
+<h3>قسمت‌های سریال</h3>
+<div id="episodes"></div>
+
+<div id="playerBox" style="display:none">
+<h3 id="episodeTitle"></h3>
+
+<select id="quality" onchange="changeQuality()">
+<option value="480">480p</option>
+<option value="720">720p HD</option>
+<option value="1080">1080p Full HD</option>
+</select>
+
+<video id="videoPlayer" controls playsinline
+style="width:100%;margin-top:12px"></video>
+</div>
+</div>
+</section>
 </main>
+
 <script>
 const shows=[
 ["قیام عثمان","Kuruluş Osman",2019,"تاریخی، اکشن"],
@@ -86,7 +159,6 @@ const shows=[
 ["روزی روزگاری","Öyle Bir Geçer Zaman Ki",2010,"درام"],
 ["ماه پیکر","Kösem",2015,"تاریخی"],
 ["قلب شکسته","Kırgın Çiçekler",2015,"درام"],
-
 ["پویراز کارایل","Poyraz Karayel",2015,"جنایی، درام"],
 ["عشق سیاه و سفید","Siyah Beyaz Aşk",2017,"عاشقانه، درام"],
 ["ماراشلی","Maraşlı",2021,"اکشن، عاشقانه"],
@@ -165,16 +237,57 @@ const ratings={
 "Üç Kız Kardeş":"۶٫۲"
 };
 
-function poster(name){
-return "https://placehold.co/300x420/202020/D8B24A?text="+encodeURIComponent(name);
-}
 function score(x){
 return ratings[x[1]] || "هنوز ثبت نشده";
 }
+
+// دریافت پوستر از TVmaze
+const posterCache={};
+
+function placeholder(){
+return "https://placehold.co/300x420/202020/D8B24A?text=Poster";
+}
+
+async function loadPoster(img,title){
+if(posterCache[title]){
+ img.src=posterCache[title];
+ return;
+}
+
+try{
+ const response=await fetch(
+ "https://api.tvmaze.com/search/shows?q="+
+ encodeURIComponent(title)
+ );
+ const results=await response.json();
+
+ if(results.length){
+  const found=results.find(r=>
+   r.show && r.show.image
+  );
+
+  if(found){
+   const url=found.show.image.original ||
+             found.show.image.medium;
+
+   posterCache[title]=url;
+   img.src=url;
+  }
+ }
+}catch(error){
+ console.log("Poster error:",title);
+}
+}
+
 function showList(){
-document.getElementById("list").innerHTML=shows.map((x,i)=>`
+const list=document.getElementById("list");
+
+list.innerHTML=shows.map((x,i)=>`
 <div class="item" onclick="showDetails(${i})">
-<img loading="lazy" src="${poster(x[0])}" alt="${x[0]}">
+<img loading="lazy"
+src="${placeholder()}"
+data-title="${x[1]}"
+alt="${x[0]}">
 <div class="info">
 <h3>${i+1}. ${x[0]}</h3>
 <p>نام اصلی: ${x[1]}</p>
@@ -183,140 +296,105 @@ document.getElementById("list").innerHTML=shows.map((x,i)=>`
 <p>ژانر: ${x[3]}</p>
 <p>⭐ امتیاز IMDb: ${score(x)}</p>
 </div>
-</div>`).join("");
+</div>
+`).join("");
+
+document.querySelectorAll("#list img").forEach(img=>{
+loadPoster(img,img.dataset.title);
+});
 }
+
 function showDetails(i){
 const x=shows[i];
 const d=document.getElementById("detail");
+
 d.style.display="block";
+
 d.innerHTML=`
 <h2>${x[0]}</h2>
-<img src="${poster(x[0])}" alt="${x[0]}">
+<img id="detailPoster"
+src="${placeholder()}" alt="${x[0]}">
 <p>نام اصلی: ${x[1]}</p>
 <p>سال ساخت: ${x[2]}</p>
 <p>کشور سازنده: ترکیه</p>
 <p>ژانر: ${x[3]}</p>
 <p>⭐ امتیاز IMDb: ${score(x)}</p>
-<button onclick="document.getElementById('detail').style.display='none'">بستن اطلاعات</button>`;
+<button onclick="document.getElementById('detail').style.display='none'">
+بستن اطلاعات
+</button>
+`;
+
+loadPoster(
+document.getElementById("detailPoster"),
+x[1]
+);
+
 d.scrollIntoView({behavior:"smooth"});
 }
+
 showList();
 </script>
-</body>
-</html>
-<section class="series-section" dir="rtl">
-  <h2>سریال‌های دنیای فیلم</h2>
-
-  <div class="series-card">
-    <h3>سریال نمونه</h3>
-
-    <label>انتخاب فصل:</label>
-    <select id="season" onchange="showEpisodes()">
-      <option value="1">فصل اول</option>
-      <option value="2">فصل دوم</option>
-      <option value="3">فصل سوم</option>
-    </select>
-
-    <h3>قسمت‌های سریال</h3>
-    <div id="episodes"></div>
-
-    <div id="playerBox" style="display:none">
-      <h3 id="episodeTitle"></h3>
-
-      <select id="quality" onchange="changeQuality()">
-        <option value="480">480p</option>
-        <option value="720">720p HD</option>
-        <option value="1080">1080p Full HD</option>
-      </select>
-
-      <video id="videoPlayer" controls playsinline
-        style="width:100%;margin-top:12px">
-      </video>
-    </div>
-  </div>
-</section>
-
-<style>
-.series-section {
-  background:#101010;
-  color:#d6ad55;
-  padding:20px;
-  border-radius:15px;
-}
-.series-card {
-  background:#202020;
-  padding:15px;
-  border-radius:12px;
-}
-.series-section select,
-.series-section button {
-  background:#d6ad55;
-  color:#111;
-  padding:10px;
-  margin:5px;
-  border:0;
-  border-radius:7px;
-}
-.episode-btn {
-  display:inline-block;
-  cursor:pointer;
-}
-</style>
 
 <script>
-const seriesData = {
-  1: {count:10},
-  2: {count:10},
-  3: {count:10}
+// بخش فصل‌ها و قسمت‌ها
+const seriesData={
+1:{count:10},
+2:{count:10},
+3:{count:10}
 };
 
-// لینک‌های مجاز پخش هر قسمت را اینجا قرار بده
-const videoLinks = {};
+// لینک‌های مجاز ویدئو را اینجا قرار بده
+const videoLinks={};
 
-let currentEpisode = 1;
+let currentEpisode=1;
 
-function showEpisodes() {
-  const season = document.getElementById("season").value;
-  const container = document.getElementById("episodes");
+function showEpisodes(){
+const season=document.getElementById("season").value;
+const container=document.getElementById("episodes");
 
-  container.innerHTML = "";
+container.innerHTML="";
 
-  for(let i=1; i<=seriesData[season].count; i++) {
-    const btn = document.createElement("button");
-    btn.className = "episode-btn";
-    btn.textContent = "قسمت " + i;
-    btn.onclick = () => playEpisode(season,i);
-    container.appendChild(btn);
-  }
+for(let i=1;i<=seriesData[season].count;i++){
+ const btn=document.createElement("button");
+ btn.className="episode-btn";
+ btn.textContent="قسمت "+i;
+ btn.onclick=()=>playEpisode(season,i);
+ container.appendChild(btn);
+}
 }
 
-function playEpisode(season, episode) {
-  currentEpisode = episode;
-  document.getElementById("episodeTitle").textContent =
-    "فصل " + season + " - قسمت " + episode;
+function playEpisode(season,episode){
+currentEpisode=episode;
 
-  document.getElementById("playerBox").style.display = "block";
-  changeQuality();
+document.getElementById("episodeTitle").textContent=
+"فصل "+season+" - قسمت "+episode;
+
+document.getElementById("playerBox").style.display="block";
+
+changeQuality();
 }
 
-function changeQuality() {
-  const season = document.getElementById("season").value;
-  const quality = document.getElementById("quality").value;
-  const key = season + "-" + currentEpisode + "-" + quality;
-  const link = videoLinks[key];
+function changeQuality(){
+const season=document.getElementById("season").value;
+const quality=document.getElementById("quality").value;
+const key=season+"-"+currentEpisode+"-"+quality;
+const link=videoLinks[key];
 
-  const player = document.getElementById("videoPlayer");
+const player=document.getElementById("videoPlayer");
 
-  if(!link) {
-    player.removeAttribute("src");
-    alert("لینک مجاز پخش این کیفیت هنوز ثبت نشده است.");
-    return;
-  }
+if(!link){
+ player.removeAttribute("src");
+ alert("لینک مجاز پخش این کیفیت هنوز ثبت نشده است.");
+ return;
+}
 
-  player.src = link;
-  player.load();
-  player.play().catch(()=>{});
+player.src=link;
+player.load();
+player.play().catch(()=>{});
 }
 
 showEpisodes();
 </script>
+
+</body>
+</html>
